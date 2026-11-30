@@ -1,0 +1,113 @@
+    1  hostnamectl
+    2  ping -c 4 8.8.8.8
+    3  dnf update -y
+    4  dnf install -y nginx libcap-ng-utils
+    5  dnf download tcpdump --destdir=/tmp
+    6  rpm -ivh /tmp/tcpdump-*.rpm
+    7  rpm -q nginx libcap-ng-utils tcpdump
+    8  lsblk
+    9  parted -s /dev/sdb mklabel gpt mkpart primary ext4 0% 100%
+   10  mkfs.ext4 -L MEPHI_WEB /dev/sdb1
+   11  mkdir -p /mephi-web
+   12  echo "LABEL=MEPHI_WEB /mephi-web ext4 defaults 0 2" >> /etc/fstab
+   13  systemctl daemon-reload
+   14  mount -a
+   15  systemctl enable --now nginx
+   16  systemctl is-active nginx
+   17  systemctl is-enabled nginx
+   18  groupadd devs
+   19  groupadd -g 4444 curators
+   20  useradd -u 5501 -g devs user1
+   21  useradd -u 5502 -g devs user2
+   22  useradd -u 5503 -g devs user3
+   23  useradd -G curators curator
+   24  useradd -G curators curator2
+   25  mkdir -p /data/mephi-2026
+   26  chown root:devs /data/mephi-2026
+   27  chmod 2770 /data/mephi-2026
+   28  setfacl -m g:devs:rwx /data/mephi-2026
+   29  setfacl -d -m g:devs:rwx /data/mephi-2026
+   30  setfacl -m g:curators:rx /data/mephi-2026
+   31  setfacl -d -m g:curators:rx /data/mephi-2026
+   32  setfacl -m o::--- /data/mephi-2026
+   33  setfacl -d -m o::--- /data/mephi-2026
+   34  getfacl /data/mephi-2026
+   35  chmod u-s /usr/sbin/tcpdump
+   36  setcap cap_net_raw,cap_net_admin=eip /usr/sbin/tcpdump
+   37  su - user1 -c "tcpdump -c 2 -i any"
+   38  getenforce
+   39  semanage fcontext -a -t httpd_sys_content_t "/mephi-web(/.*)?"
+   40  restorecon -Rv /mephi-web
+   41  sed -i 's|/usr/share/nginx/html|/mephi-web|g' /etc/nginx/nginx.conf
+   42  nginx -t && systemctl restart nginx
+   43  getenforce
+   44  ls -Zd /mephi-web
+   45  nginx -t
+   46  dnf install -y policycoreutils-python-utils
+   47  semanage fcontext -a -t httpd_sys_content_t "/mephi-web(/.*)?"
+   48  restorecon -Rv /mephi-web
+   49  ls -Zd /mephi-web
+   50  usermod -s /sbin/nologin curator
+   51  usermod -s /sbin/nologin curator2
+   52  grep curator /etc/passwd
+   53  sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS   90/' /etc/login.defs
+   54  for u in user1 user2 user3 curator curator2; do chage -M 90 $u; done
+   55  sed -i 's/^#\s*minlen.*/minlen = 12/' /etc/security/pwquality.conf
+   56  grep -q "^minlen" /etc/security/pwquality.conf || echo "minlen = 12" >> /etc/security/pwquality.conf
+   57  echo "user1:MephiDev2026!" | chpasswd
+   58  echo "user2:MephiDev2026!" | chpasswd
+   59  echo "user3:MephiDev2026!" | chpasswd
+   60  grep ^minlen /etc/security/pwquality.conf
+   61  chage -l user1
+   62  echo "<h1>MEPhI 2026 - RED OS 8</h1>" > /mephi-web/index.html
+   63  restorecon -v /mephi-web/index.html
+   64  curl -I http://localhost
+   65  curl http://localhost
+   66  echo "Hello from Student: М265200" > /mephi-web/index.html
+   67  restorecon -v /mephi-web/index.html
+   68  curl http://localhost
+   69  cat << EOF > /root/report.txt
+=== 1. HOSTNAME & NETWORK ===
+$(hostnamectl)
+$(ip -4 a)
+
+=== 2. PACKAGES ===
+$(rpm -q nginx libcap-ng-utils tcpdump policycoreutils-python-utils)
+
+=== 3. FILESYSTEM & FSTAB ===
+$(lsblk -f)
+$(df -h /mephi-web)
+$(grep MEPHI_WEB /etc/fstab)
+
+=== 4. NGINX SERVICE ===
+$(systemctl is-active nginx)
+$(systemctl is-enabled nginx)
+$(curl -s http://localhost)
+
+=== 5. USERS, ACL, CAPABILITIES & SELINUX ===
+$(id user1; id user2; id user3; id curator; id curator2)
+$(grep curator /etc/passwd)
+$(getfacl -p /data/mephi-2026)
+$(getcap /usr/sbin/tcpdump)
+$(getenforce)
+$(ls -Zd /mephi-web)
+
+=== 6. PASSWORD POLICY ===
+$(grep ^minlen /etc/security/pwquality.conf)
+$(grep ^PASS_MAX_DAYS /etc/login.defs)
+$(chage -l user1)
+EOF
+
+   70  echo "Hello from Student: М265200" > /mephi-web/index.html
+   71  restorecon -v /mephi-web/index.html
+   72  cd ~
+   73  history > ~/history.out
+   74  ping -c 4 8.8.8.8 > ~/ping.out
+   75  stat /data/mephi-2026 > ~/stat.out
+   76  getcap /usr/sbin/tcpdump > ~/getcap.out
+   77  dnf history > ~/dnf.out
+   78  journalctl -u nginx -b > ~/journalctl.out
+   79  getenforce > ~/getenforce.out
+   80  stat /mephi-web >> ~/stat.out
+   81  curl http://localhost/ > ~/curl.out
+   82  history > ~/history.out

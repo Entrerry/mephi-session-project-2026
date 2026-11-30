@@ -1,0 +1,6 @@
+ID     | Command line              | Date and time    | Action(s)      | Altered
+--------------------------------------------------------------------------------
+     4 | install -y policycoreutil | 2026-11-30 04:47 | Install        |    8  <
+     3 | install -y nginx libcap-n | 2026-11-30 04:33 | Install        |    9 > 
+     2 | update -y                 | 2026-11-30 04:32 | I, O, U        |  179 E<
+     1 |                           | 2026-11-30 04:12 | Install        |  551 >E
